@@ -1,0 +1,89 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- Create Main Window
+local Window = Rayfield:CreateWindow({
+   Name = "Head Hitbox Menu",
+   LoadingTitle = "Loading Script...",
+   LoadingSubtitle = "by AI Creator",
+   ConfigurationSaving = { Enabled = false }
+})
+
+-- Create Main Tab
+local MainTab = Window:CreateTab("Main Features", 4483362458)
+MainTab:CreateSection("Hitbox Settings")
+
+-- Default Variables
+_G.HitboxEnabled = false
+_G.HitboxSize = 5
+_G.HitboxTransparency = 0.5
+
+-- Main Hitbox Expander Function (Targeting Head)
+task.spawn(function()
+    while task.wait(0.5) do
+        if _G.HitboxEnabled then
+            for _, player in ipairs(game:GetService("Players"):GetPlayers()) do
+                if player ~= game:GetService("Players").LocalPlayer and player.Character then
+                    local head = player.Character:FindFirstChild("Head")
+                    if head then
+                        -- Expand Head Hitbox
+                        head.Size = Vector3.new(_G.HitboxSize, _G.HitboxSize, _G.HitboxSize)
+                        head.Transparency = _G.HitboxTransparency
+                        head.BrickColor = BrickColor.new("Really red")
+                        head.Material = Enum.Material.Neon
+                        head.CanCollide = false
+                    end
+                end
+            end
+        else
+            -- Reset to Default Size when Toggle is Turned Off
+            for _, player in ipairs(game:GetService("Players"):GetPlayers()) do
+                if player ~= game:GetService("Players").LocalPlayer and player.Character then
+                    local head = player.Character:FindFirstChild("Head")
+                    if head then
+                        head.Size = Vector3.new(2, 1, 1) -- Standard Roblox head size
+                        head.Transparency = 0
+                        head.CanCollide = true
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- 1. TOGGLE: Enable or Disable Hitbox
+MainTab:CreateToggle({
+   Name = "Enable Head Hitbox",
+   CurrentValue = false,
+   Callback = function(Value)
+       _G.HitboxEnabled = Value
+       if Value then
+           Rayfield:Notify({Title = "Hitbox System", Content = "Head Hitbox Has Been Activated", Duration = 2})
+       else
+           Rayfield:Notify({Title = "Hitbox System", Content = "Head Hitbox Has Been Deactivated", Duration = 2})
+       end
+   end,
+})
+
+-- 2. SLIDER: Adjust Hitbox Size (Up to 55)
+MainTab:CreateSlider({
+   Name = "Hitbox Size",
+   Range = {2, 55}, 
+   Increment = 1,
+   Suffix = " Studs",
+   CurrentValue = 5,
+   Callback = function(Value)
+       _G.HitboxSize = Value
+   end,
+})
+
+-- 3. SLIDER: Adjust Hitbox Transparency
+MainTab:CreateSlider({
+   Name = "Hitbox Transparency",
+   Range = {0, 10},
+   Increment = 1,
+   Suffix = " (x0.1)",
+   CurrentValue = 5,
+   Callback = function(Value)
+       _G.HitboxTransparency = Value / 10
+   end,
+})
