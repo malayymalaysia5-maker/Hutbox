@@ -1,0 +1,95 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "Fadz Script",
+   LoadingTitle = "Loading Fadz Script...",
+   LoadingSubtitle = "by Fadz",
+   ConfigurationSaving = { Enabled = false },
+   Discord = { Enabled = false },
+   KeySystem = false
+})
+
+-- Variables
+local HitboxSize = 10
+local HitboxEnabled = false
+local TargetMode = "NPC" -- Default target
+local LocalPlayer = game:GetService("Players").LocalPlayer
+local RunService = game:GetService("RunService")
+
+-- Main Tab
+local MainTab = Window:CreateTab("Main", 4483362458)
+
+MainTab:CreateSection("Hitbox Expander Configuration")
+
+MainTab:CreateToggle({
+   Name = "Enable Hitbox",
+   CurrentValue = false,
+   Flag = "HitboxToggle",
+   Callback = function(Value)
+      HitboxEnabled = Value
+   end,
+})
+
+MainTab:CreateDropdown({
+   Name = "Target Type",
+   Options = {"NPC", "Players", "Both (All)"},
+   CurrentOption = {"NPC"},
+   MultipleOptions = false,
+   Flag = "TargetDropdown",
+   Callback = function(Option)
+      TargetMode = Option[1]
+   end,
+})
+
+MainTab:CreateSlider({
+   Name = "Hitbox Size",
+   Min = 2,
+   Max = 55,
+   CurrentValue = 10,
+   Flag = "HitboxSizeSlider",
+   Callback = function(Value)
+      HitboxSize = Value
+   end,
+})
+
+-- Universal Hitbox Loop
+RunService.RenderStepped:Connect(function()
+   for _, obj in ipairs(workspace:GetDescendants()) do
+      if obj:IsA("Model") and obj:FindFirstChild("Humanoid") and obj ~= LocalPlayer.Character then
+         local isPlayer = game:GetService("Players"):GetPlayerFromCharacter(obj)
+         local shouldTarget = false
+
+         -- Check target matching based on dropdown
+         if TargetMode == "NPC" and not isPlayer then
+            shouldTarget = true
+         elseif TargetMode == "Players" and isPlayer then
+            shouldTarget = true
+         elseif TargetMode == "Both (All)" then
+            shouldTarget = true
+         end
+
+         local hrp = obj:FindFirstChild("HumanoidRootPart")
+         if hrp then
+            if HitboxEnabled and shouldTarget then
+               hrp.Size = Vector3.new(HitboxSize, HitboxSize, HitboxSize)
+               hrp.Transparency = 0.7 
+               hrp.BrickColor = BrickColor.new("Really red")
+               hrp.Material = Enum.Material.Neon
+               hrp.CanCollide = false
+            else
+               -- Reset to normal size if disabled or not targeted
+               hrp.Size = Vector3.new(2, 2, 1)
+               hrp.Transparency = 1
+               hrp.CanCollide = true
+            end
+         end
+      end
+   end
+end)
+
+Rayfield:Notify({
+   Title = "Success!",
+   Content = "Fadz Script (Universal Hitbox) loaded successfully.",
+   Duration = 5,
+   Image = 4483362458,
+})
